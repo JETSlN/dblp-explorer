@@ -90,7 +90,7 @@ export function GrowthScatter({ data, recent, earlier, onSelect }: { data: Growt
   const high = 10 ** Math.ceil(Math.log10(Math.max(...values)))
   const axis = { type: 'number' as const, scale: 'log' as const, domain: [low, high], ticks: POWERS.filter(p => p >= low && p <= high), tick: TICK, tickFormatter: compact, tickLine: false, axisLine: false, allowDataOverflow: true }
   return (
-    <div className="chart-area" style={{ height: 380 }}>
+    <div className="chart-area" style={{ height: 380 }} role="group" aria-label={`Papers per venue ${earlier} compared with ${recent}`}>
       <ResponsiveContainer width="100%" height="100%">
         <ScatterChart margin={{ left: 0, right: 16, top: 12, bottom: 20 }}>
           <CartesianGrid stroke="var(--line)" />
@@ -155,7 +155,7 @@ export function SmallMultiples({ groups, from, to, onRemove }: { groups: { id: n
             <a href={`/topics/${g.id}`}>{g.name}</a>
             {groups.length > 1 && <button type="button" className="plain" aria-label={`Remove ${g.name} from the comparison`} onClick={() => onRemove(g.id)}>Remove</button>}
           </header>
-          <div style={{ height: 120 }}>
+          <div style={{ height: 120 }} role="group" aria-label={`Papers per year in ${g.name}`}>
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={years.map(year => ({ year, count: g.points.find(p => p.year === year)?.count ?? 0 }))} margin={{ left: 0, right: 0, top: 4, bottom: 0 }} barCategoryGap="12%">
                 <CartesianGrid vertical={false} stroke="var(--line)" />
