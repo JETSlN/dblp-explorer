@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { expect, test } from 'vitest'
-import { CompareChart } from './Charts'
+import { CompareChart, GrowthScatter, SmallMultiples } from './Charts'
 import { YearChart } from './YearChart'
 
 test('a venue without dated papers is identified instead of plotting zeroes', () => {
@@ -15,6 +15,20 @@ test('a missing year history for the open venue is independent of the comparison
   const html = renderToStaticMarkup(<CompareChart data={data} names={['Open venue', 'VLDB']} />)
   expect(html).toContain('Open venue has no dated papers')
   expect(html).not.toContain('choose another venue')
+})
+
+test('the venue growth chart names both periods being compared', () => {
+  const data = [{ id: 1, name: 'VLDB', historical_publications: 100, recent_publications: 150, growth_rate: 50 }]
+  const html = renderToStaticMarkup(<GrowthScatter data={data} earlier="before 2016" recent="2016 to 2025" onSelect={() => {}} />)
+  expect(html).toContain('role="group" aria-label="Papers per venue before 2016 compared with 2016 to 2025"')
+})
+
+test('each chart in a topic comparison names its own topic', () => {
+  const groups = ['Networks', 'Databases'].map((name, id) => ({ id, name, points: [{ year: 2020, count: 3 }] }))
+  const html = renderToStaticMarkup(<SmallMultiples groups={groups} from={2020} to={2021} onRemove={() => {}} />)
+  for (const { name } of groups) {
+    expect(html).toContain(`role="group" aria-label="Papers per year in ${name}"`)
+  }
 })
 
 test('the chart switch names its next action without announcing a pressed state', () => {
